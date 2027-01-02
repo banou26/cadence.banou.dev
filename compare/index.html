@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cadence: how smooth should it be?</title>
+<meta name="theme-color" content="#141516">
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="compare.css">
+<script type="module" src="compare.js"></script>
+</head>
+<body>
+<header>
+  <nav><a class="name" href="../"><svg viewBox="0 0 26 8" width="39" height="12" aria-hidden="true"><rect y="1" width="7" height="6" rx="1"/><circle cx="13" cy="4" r="3.6"/><rect x="19" y="1" width="7" height="6" rx="1"/></svg>Cadence</a></nav>
+  <h1>How smooth should it be?</h1>
+  <figure class="compare">
+    <div class="stage">
+      <canvas width="1920" height="1080" role="img" aria-label="The scene with the settings of the left and of the right side"></canvas>
+      <p class="side original"></p>
+      <p class="side cadence"></p>
+      <input class="wipe" type="range" min="0" max="100" step="any" value="50" aria-label="Divider between the left and the right side">
+    </div>
+    <div class="choices">
+      <section aria-label="Left side"><h2>Left</h2></section>
+      <section aria-label="Right side"><h2>Right</h2></section>
+    </div>
+    <div class="bar">
+      <div class="keys">
+        <button class="play" type="button">Pause</button>
+        <button class="full" type="button">Full screen</button>
+      </div>
+      <p class="readout" role="status"></p>
+    </div>
+  </figure>
+  <div class="scenes" role="group" aria-label="Scenes"></div>
+  <div class="notes">
+    <p><b>24</b> is the original. <b>60 without blur</b> is Cadence today. The address of this page keeps your choice, so you can send it.</p>
+    <p><b>Light, Film and Long:</b> the shutter of the camera is open for 10, 21 and 42 ms, and each picture is smeared along the camera's path. <b>Slow screen:</b> each picture fades into the next one for 40 ms.</p>
+    <p><b>Sphinx</b> is mpv's softest filter. <b>As in mpv</b> does what <code>--tscale=sphinx</code> does: two or three frames of the film lie over each other. <b>30 and 48 ms</b> take only its shape: one frame, smeared along the camera's path, strongest in the middle. 30 ms are as strong as Film.</p>
+  </div>
+</header>
+<footer>
+  <h2>The scenes</h2>
+  <ul>
+    <li><b>Steins;Gate</b>, episodes 9 and 25 (2011). Directed by Hiroshi Hamasaki, Takuya Sato and Tomoki Kobayashi, from the game by 5pb. and Nitroplus. White Fox. <span lang="ja">©2011 5pb.／Nitroplus 未来ガジェット研究所</span></li>
+    <li><b>Frieren: Beyond Journey's End, season 2</b>, episode 5 (2026). Directed by Tomoya Kitagawa, from the manga by Kanehito Yamada and Tsukasa Abe. Madhouse. <span lang="ja">©山田鐘人・アベツカサ／小学館／「葬送のフリーレン」製作委員会</span></li>
+    <li><b>Violet Evergarden</b>, episode 11 (2018). Directed by Taichi Ishidate, from the novels by Kana Akatsuki. Kyoto Animation. <span lang="ja">©暁佳奈・京都アニメーション／ヴァイオレット・エヴァーガーデン製作委員会</span></li>
+    <li><b>Mushoku Tensei III</b>, episode 4 (2026). Directed by Ryosuke Shibuya, from the novels by Rifujin na Magonote. Studio Bind. <span lang="ja">©理不尽な孫の手/MFブックス/「無職転生Ⅲ」製作委員会</span></li>
+    <li><b>Chainsmoker Cat</b>, episode 5 (2026). Directed by Taku Kimura, from the manga by Nyan Nyan Factory. Bibury Animation Studios. <span lang="ja">©にゃんにゃんファクトリー・講談社／ヤニねこ製作委員会</span></li>
+  </ul>
+  <p>The rights belong to their owners. Write to <a href="mailto:me@banou.dev">me@banou.dev</a> about a scene.</p>
+</footer>
+</body>
+</html>

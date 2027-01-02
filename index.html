@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence: anime interpolation done right</title>
+<meta name="description" content="Cadence takes the stutter out of pans, tilts and zooms in 24 fps anime. Every picture is a frame of the film, moved to where the camera is.">
+<meta name="theme-color" content="#141516">
+<link rel="canonical" href="https://cadence.banou.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cadence.banou.dev/">
+<meta property="og:title" content="Anime interpolation done right">
+<meta property="og:description" content="Cadence takes the stutter out of pans, tilts and zooms in 24 fps anime. Every picture is a frame of the film, moved to where the camera is.">
+<meta property="og:image" content="https://cadence.banou.dev/media/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css?v=source">
+<script defer src="scenes.js"></script>
+<script defer src="site.js?v=source"></script>
+<script defer src="how.js"></script>
+</head>
+<body>
+<header>
+  <nav>
+    <a class="name" href="./"><svg viewBox="0 0 26 8" width="39" height="12" aria-hidden="true"><rect y="1" width="7" height="6" rx="1"/><circle cx="13" cy="4" r="3.6"/><rect x="19" y="1" width="7" height="6" rx="1"/></svg>Cadence</a>
+    <a href="https://player.fkn.app/">Player</a>
+    <a href="https://anime.fkn.app/">Anime Stub</a>
+    <a href="https://stub.fkn.app/">Stub</a>
+    <a class="npm" href="https://www.npmjs.com/package/@banou/cadence">npm</a>
+  </nav>
+  <h1>Anime interpolation done right</h1>
+  <p class="lead">Cadence smooths pans, tilts and zooms in 24 fps anime while keeping the timing of the original drawings.</p>
+  <figure class="compare">
+    <div class="stage">
+      <video class="after" muted playsinline preload="auto" tabindex="-1"></video>
+      <video class="before" muted playsinline preload="auto" tabindex="-1" aria-hidden="true"></video>
+      <canvas class="adjusted" width="1920" height="1080" aria-hidden="true" hidden></canvas>
+      <canvas class="paused" width="1920" height="1080" aria-hidden="true" hidden></canvas>
+      <p class="side original left">Original</p>
+      <p class="side cadence">Cadence</p>
+      <input class="wipe" type="range" min="0" max="100" step="any" value="50" aria-label="Divider: the original on its left, Cadence on its right">
+    </div>
+    <div class="bar">
+      <div class="keys">
+        <button class="play" type="button">Play</button>
+        <button class="back" type="button" aria-label="One picture back"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 2h2v12H3zM13 2v12L6 8z"/></svg></button>
+        <button class="on" type="button" aria-label="One picture on"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M11 2h2v12h-2zM3 2v12l7-6z"/></svg></button>
+      </div>
+      <fieldset class="speed"><legend>Speed</legend>
+        <label><input type="radio" name="speed" value="1" checked><span>1</span></label>
+        <label><input type="radio" name="speed" value="0.5"><span>1/2</span></label>
+        <label><input type="radio" name="speed" value="0.2"><span>1/5</span></label>
+      </fieldset>
+      <fieldset class="views"><legend>Show</legend>
+        <label><input type="radio" name="view" value="100"><span class="left">Original</span></label>
+        <label><input type="radio" name="view" value="50" checked><span>Both</span></label>
+        <label><input type="radio" name="view" value="0"><span>Cadence</span></label>
+      </fieldset>
+    </div>
+    <div class="tune">
+      <fieldset class="rates">
+        <legend>Frame rate <span class="units">(fps)</span></legend>
+        <label><input type="radio" name="fps" value="30" aria-label="30 fps"><span>30</span></label>
+        <label><input type="radio" name="fps" value="36" aria-label="36 fps"><span>36</span></label>
+        <label><input type="radio" name="fps" value="40" aria-label="40 fps"><span>40</span></label>
+        <label><input type="radio" name="fps" value="48" aria-label="48 fps"><span>48</span></label>
+        <label><input type="radio" name="fps" value="60" aria-label="60 fps" checked><span>60</span></label>
+        <label><input type="radio" name="fps" value="120" aria-label="120 fps"><span>120</span></label>
+      </fieldset>
+      <fieldset class="blurs">
+        <legend>Motion blur</legend>
+        <label><input type="radio" name="blur" value="off" checked><span>Off</span></label>
+        <label><input type="radio" name="blur" value="light"><span>Light</span></label>
+        <label><input type="radio" name="blur" value="sphinx30"><span>Sphinx 30 ms</span></label>
+      </fieldset>
+      <button class="defaults" type="button" title="Reset to 60 fps with motion blur off" disabled>
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v5h5"/><path d="M3.4 7.4A7 7 0 1 1 3.7 13"/></svg>
+        Reset
+      </button>
+      <div class="timing">
+        <output class="meter" aria-live="polite">Pre-rendered</output>
+        <button type="button" class="measure">Measure speed</button>
+      </div>
+    </div>
+    <figcaption><span class="title"></span><span class="readout"></span></figcaption>
+    <div class="credits">
+      <p data-of="Steins;Gate">Steins;Gate (2011). Directed by Hiroshi Hamasaki, Takuya Sato and Tomoki Kobayashi, from the game by 5pb. and Nitroplus. White Fox. <span lang="ja">©2011 5pb.／Nitroplus 未来ガジェット研究所</span></p>
+      <p data-of="Violet Evergarden">Violet Evergarden (2018). Directed by Taichi Ishidate, from the novels by Kana Akatsuki. Kyoto Animation. <span lang="ja">©暁佳奈・京都アニメーション／ヴァイオレット・エヴァーガーデン製作委員会</span></p>
+      <p data-of="Fullmetal Alchemist: Brotherhood">Fullmetal Alchemist: Brotherhood (2009). Directed by Yasuhiro Irie, from the manga by Hiromu Arakawa. Bones. <span lang="ja">©荒川弘／鋼の錬金術師製作委員会・MBS</span></p>
+      <p data-of="Frieren">Frieren: Beyond Journey's End, season 2 (2026). Directed by Tomoya Kitagawa, from the manga by Kanehito Yamada and Tsukasa Abe. Madhouse. <span lang="ja">©山田鐘人・アベツカサ／小学館／「葬送のフリーレン」製作委員会</span></p>
+      <p data-of="Code Geass R2">Code Geass: Lelouch of the Rebellion R2 (2008). Directed by Goro Taniguchi. Sunrise. <span lang="ja">©SUNRISE／PROJECT GEASS　Character Design©2006-2008 CLAMP・ST</span></p>
+      <p data-of="Witch Hat Atelier">Witch Hat Atelier (2026). Directed by Ayumu Watanabe, from the manga by Kamome Shirahama. Bug Films. <span lang="ja">©白浜鴎／講談社／「とんがり帽子のアトリエ」製作委員会</span></p>
+      <p data-of="Re:ZERO">Re:ZERO: Starting Life in Another World, season 4 (2026). Directed by Masahiro Shinohara, from the novels by Tappei Nagatsuki. White Fox. <span lang="ja">©長月達平・株式会社KADOKAWA刊／Re:ゼロから始める異世界生活4製作委員会</span></p>
+      <p data-of="Mushoku Tensei III">Mushoku Tensei III (2026). Directed by Ryosuke Shibuya, from the novels by Rifujin na Magonote. Studio Bind. <span lang="ja">©理不尽な孫の手/MFブックス/「無職転生Ⅲ」製作委員会</span></p>
+      <p data-of="Chainsmoker Cat">Chainsmoker Cat (2026). Directed by Taku Kimura, from the manga by Nyan Nyan Factory. Bibury Animation Studios. <span lang="ja">©にゃんにゃんファクトリー・講談社／ヤニねこ製作委員会</span></p>
+    </div>
+  </figure>
+  <div class="scenes" role="group" aria-label="Scenes"></div>
+</header>
+
+<main>
+<div class="page">
+  <svg class="holes" viewBox="0 0 150 14" width="150" height="14" aria-hidden="true"><rect y="1" width="26" height="12" rx="2"/><circle cx="75" cy="7" r="7"/><rect x="124" y="1" width="26" height="12" rx="2"/></svg>
+
+  <section class="how">
+    <h2>How a picture is made</h2>
+    <p>Before a scene plays, Cadence looks at all of its frames. It finds out which parts belong to one background, where each frame lies on it, and who stands in front. Then it can show the scene at any moment, also between two frames.</p>
+    <div class="bench">
+      <ol class="told">
+        <li class="now"><b>A whole scene</b> 120 frames, 5 seconds.</li>
+        <li><b>The same spots in every frame</b> Those on the wall all move the same way. Those on Frieren don't.</li>
+        <li><b>Only the background</b> Each frame has a piece of it, and a hole where somebody stands.</li>
+        <li><b>One long background</b> The pieces fit together, and each fills the holes of the others.</li>
+        <li><b>The characters go back on top</b> Their drawings stay as they are in the film.</li>
+        <li><b>Now it can move evenly</b> The view glides along the wall, also between two frames.</li>
+      </ol>
+      <canvas class="view" role="img" aria-label="Twenty frames of a scene in which Frieren walks past a long wall. The characters are taken out, the walls are put together to one long picture, the characters go back on top, and the view glides along it"></canvas>
+    </div>
+    <div class="steps">
+      <button class="run" type="button">Play</button>
+      <input class="apart" type="range" min="0" max="100" step="any" value="0" aria-label="From the frames of the scene, over its background, to the moving picture">
+    </div>
+    <p class="aside">The long picture is there to show it. In the player, Cadence takes every picture from the frames right next to it, so the wall looks exactly as it does in the film. Moving a background behind characters is in testing now. The version you can use today does it with credits.</p>
+    <p class="credit">Frieren: Beyond Journey's End, season 2, episode 2 (2026). Directed by Tomoya Kitagawa, from the manga by Kanehito Yamada and Tsukasa Abe. Madhouse. <span lang="ja">©山田鐘人・アベツカサ／小学館／「葬送のフリーレン」製作委員会</span></p>
+  </section>
+</div>
+
+<aside class="stub">
+  <div>
+    <h2><img src="media/stub.svg" width="44" height="44" alt="">Made for Stub</h2>
+    <p>Cadence was made for Stub, one place for everything you watch and read.</p>
+    <p>Each title has a single page with its episodes, trailers, scores and every place to watch it. One click updates your lists on AniList, MyAnimeList and Crunchyroll. In a watch party, everybody sees the same moment.</p>
+    <dl>
+      <dt><a href="https://anime.fkn.app/">Anime Stub</a></dt><dd>Anime only</dd>
+      <dt><a href="https://stub.fkn.app/">Stub</a></dt><dd>Anime, series, movies, manga and webtoons</dd>
+    </dl>
+  </div>
+  <figure>
+  <picture>
+    <source media="(max-width: 760px)" srcset="media/stub-phone.webp" width="780" height="1330">
+    <img src="media/stub.webp" width="1600" height="900" loading="lazy" alt="Frieren's page in Anime Stub: the cover, the scores, a Play button and all the sites that have the series">
+  </picture>
+  <figcaption class="credit">Frieren: Beyond Journey's End (2023). Directed by Keiichiro Saito, from the manga by Kanehito Yamada and Tsukasa Abe. Madhouse. <span lang="ja">©山田鐘人・アベツカサ／小学館／「葬送のフリーレン」製作委員会</span></figcaption>
+  </figure>
+</aside>
+
+<div class="page">
+  <section class="two">
+    <div>
+      <h2>The same frame, moved</h2>
+      <p>A film has 24 frames for each second, and most screens refresh 60 times. Each frame stays up for two or three refreshes, so a pan stands still and jumps, 24 times a second.</p>
+      <p>Cadence measures where the camera is at each frame of the film. In between it goes on showing the original frame and moves it along the camera's path, by less than half of such a jump.</p>
+      <p>A move brings a thin strip into view at the picture's edge. It comes from the nearest frame of the film that shows it, else from the picture's own edge. A line can show a slight break there.</p>
+    </div>
+    <figure>
+      <div class="sheet"></div>
+      <figcaption>A quarter of a second of the selected scene at 60 fps, one row per refresh. Both versions show the same frame. <b class="film">Original</b> jumps, <b class="mark">Cadence</b> follows the camera.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>What stays as it was drawn</h2>
+    <dl>
+      <div><dt>Drawings</dt><dd>There are no in-between drawings. A character animated on threes stays on threes.</dd></div>
+      <div><dt>Timing</dt><dd>Each drawing appears and leaves with the original. Fights, walks and mouths keep the rhythm the animators gave them.</dd></div>
+      <div><dt>Shapes</dt><dd>The picture moves in one piece. Only what stands still over it, such as credits, stays in place. Lines do not bend, and one drawing never melts into the next.</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Between two frames of the film</h2>
+    <p>Frieren walks up while the camera tilts. An interpolator that makes its own in-between frames bends one drawing into the next, and here ffmpeg's smears her eye, her forehead and an ear. Cadence shows the drawing itself.</p>
+    <div class="stills">
+      <figure><img src="media/between-film.jpg" width="824" height="618" loading="lazy" alt="Frieren's face, every line sharp"><figcaption>Frame 83 of the tilt in Frieren, episode 5</figcaption></figure>
+      <figure><img src="media/between-filter.jpg" width="824" height="618" loading="lazy" alt="The same face, one eye, the forehead and an ear smeared"><figcaption>The same moment, made by ffmpeg's minterpolate filter at its default settings</figcaption></figure>
+      <figure><img src="media/between-cadence.jpg" width="824" height="618" loading="lazy" alt="The first picture again, a little higher, every line sharp"><figcaption>The same moment with Cadence: frame 83, moved 2.7&nbsp;px</figcaption></figure>
+    </div>
+    <p class="credit">Frieren: Beyond Journey's End, season 2, episode 5 (2026). Directed by Tomoya Kitagawa, from the manga by Kanehito Yamada and Tsukasa Abe. Madhouse. <span lang="ja">©山田鐘人・アベツカサ／小学館／「葬送のフリーレン」製作委員会</span></p>
+    <button class="against" type="button">Watch both move</button>
+  </section>
+
+  <div class="two">
+  <section>
+    <h2>When you see the original</h2>
+    <p>Cadence moves a scene only when more than 97% of the picture moves as one, and it checks every picture before it shows it. These play as they were made:</p>
+    <ul>
+      <li>a background that slides behind still characters,</li>
+      <li>a camera that flies through a room,</li>
+      <li>protected streams, such as those of Crunchyroll and Netflix,</li>
+      <li>any single picture in which a check finds a flaw.</li>
+    </ul>
+    <p>In ten episodes of ten series, about 13% of the running time became smoother, on a slow computer less. The rest played untouched.</p>
+  </section>
+
+  <section>
+    <h2>Watch your own</h2>
+    <ol>
+      <li>Open a video file in <a href="https://player.fkn.app/">Player</a>.</li>
+      <li>Turn on <b>Cadence</b> in its settings.</li>
+    </ol>
+    <p>It runs in the browser on your graphics card. It needs WebGPU and a 24 fps video in H.264 or HEVC. The video stays on your computer.</p>
+    <p>The library is on npm as <a href="https://www.npmjs.com/package/@banou/cadence">@banou/cadence</a>, an alpha.</p>
+  </section>
+  </div>
+</div>
+</main>
+
+<footer>
+  <p>The rights to the scenes belong to their owners. Write to <a href="mailto:me@banou.dev">me@banou.dev</a> about a scene.</p>
+  <p>Video decoder · FFmpeg 9.1 · <a href="engine/a36/COPYING.LGPLv2.1">LGPL 2.1 or later</a> · <a href="engine/a36/decoder-source.zip" download>Source and build files</a></p>
+  <p><a href="https://banou.dev/">banou.dev</a></p>
+</footer>
+</body>
+</html>
